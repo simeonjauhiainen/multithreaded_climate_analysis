@@ -1,4 +1,4 @@
-# multithreaded_climate_analysis
+# multithreaded_immigration_analysis
 A high-performance, multithreaded implementation of the Merge Sort algorithm in Java, optimized for processing and sorting large-scale climate datasets. By leveraging concurrent programming frameworks, this application demonstrates significant performance speedups over standard single-threaded sorting methods when handling millions of environmental data points.
 
 ---
