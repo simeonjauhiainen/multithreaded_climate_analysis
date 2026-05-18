@@ -173,3 +173,244 @@ public class CS389SimeonJauhiainenFinalProject {
         System.out.println("Multi-threaded merge sort: " + (t3.get(t3.size() / 2) + "ms"));
     }
 }
+
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package cs389simeonjauhiainenfinalproject;
+
+/**
+ *
+ * @author simeo
+ */
+public class Data {
+
+    // Instance variables
+    private int year;
+    private int refugees;
+
+    /**
+     * I: Year and refugees (columns)
+     * P: Assign passed values to instance variables
+     * O: N/A
+     * @param year
+     * @param refugees 
+     */
+    // Constructor
+    public Data(int year, int refugees) {
+        this.year = year;
+        this.refugees = refugees;
+    }
+
+    /**
+     * I: N/A
+     * P: Retrieve year
+     * O: Year
+     * @return 
+     */
+    // Returns year
+    public int getYear(){
+        return year;
+    }
+    
+    /**
+     * I: N/A
+     * P: Retrieve refugees
+     * O: Refugees
+     * @return 
+     */
+    public int getRefugees(){
+        return refugees;
+    }
+}
+
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package cs389simeonjauhiainenfinalproject;
+
+import java.util.*;
+import java.util.concurrent.*;
+
+/**
+ *
+ * @author simeo
+ */
+public class MergeSort {
+
+    private static final int MAX_THREADS = Runtime.getRuntime().availableProcessors(); // Get and assign available processors
+    private static final Object printLock = new Object(); // Lock object for synchronized printing
+
+    // Custom Thread class with constructors
+    private static class SortThreads extends RecursiveAction {
+
+        // Attributes
+        private final ArrayList<Data> array;
+        private final int begin, end;
+
+        /**
+         * I: Data arraylist, begin and end of arraylist 
+         * P: Assign passed elements to attributes 
+         * O: N/A
+         * @param array
+         * @param begin
+         * @param end
+         */
+        SortThreads(ArrayList<Data> array, int begin, int end) { // Constructor of inner class
+            this.array = array;
+            this.begin = begin;
+            this.end = end;
+        }
+
+        /**
+         * I: N/A 
+         * P: Run the merge sort method on multiple threads 
+         * O: N/A
+         */
+        // Will run merge sort on multiple threads
+        @Override
+        protected void compute() {
+            synchronized (printLock) {
+                int mid = (begin + end) / 2;
+                printArray("Splitting array", array, begin, mid);
+            }
+            if (begin < end) {
+                synchronized (printLock) {
+                    System.out.println("Executing thread: " + Thread.currentThread().getName() + " (ID: " + Thread.currentThread().getId() + ")");
+                }
+                int mid = (begin + end) / 2;
+                SortThreads leftTask = new SortThreads(array, begin, mid);
+                SortThreads rightTask = new SortThreads(array, mid + 1, end);
+                invokeAll(leftTask, rightTask); // Invoke both tasks 
+                synchronized (printLock) {
+                    printArray("Merging array", array, begin, mid);
+                    printArray("Merging array", array, mid + 1, end);
+                    merge(array, begin, mid, end); // Merge the results 
+                }
+            }
+        }
+
+        /**
+         * I: Operation, data arraylist, begin, end
+         * P: Repeat retrieve elements from the data object
+         * O: Operation that was done along with the corresponding sub arraylist and its elements
+         * @param description
+         * @param array
+         * @param begin
+         * @param end 
+         */
+        // Print the sub arraylist
+        private void printArray(String description, ArrayList<Data> array, int begin, int end) {
+            System.out.print(description + " [" + begin + " to " + end + "]: ");
+            for (int i = begin; i <= end; i++) {
+                System.out.printf("%10s", array.get(i).getRefugees());
+            }
+            System.out.println();
+        }
+    }
+
+    /**
+     * I: Data arraylist 
+     * P: Invoke the threads on the computer 
+     * O: N/A
+     * @param array
+     */
+    // Perform multi-threaded merge sort
+    public static void threadedSort(ArrayList<Data> array) {
+        ForkJoinPool pool = new ForkJoinPool(MAX_THREADS); // Object to create threads to be processed concurrently
+        pool.invoke(new SortThreads(array, 0, array.size() - 1)); // Involke the sort threads algorithm
+    }
+
+    /**
+     * I: Data arraylist, begin, end 
+     * P: Sorting by merge sort 
+     * O: Intermediate steps of merge sort
+     * @param array
+     * @param begin
+     * @param end
+     */
+    // Typical recursive merge sort
+    public static void mergeSort(ArrayList<Data> array, int begin, int end) {
+        // Printing the split of the arraylist
+        System.out.print("Spliting array " + " [" + begin + " to " + end + "]: ");
+        for (int i = begin; i <= end; i++) {
+            System.out.printf("%10s", array.get(i).getRefugees());
+        }
+        System.out.println();
+        
+        if (begin < end) { // Base case
+            int mid = (begin + end) / 2; // Calculates the mid point of the array list
+            mergeSort(array, begin, mid); // Call to sort the left sub arraylist
+            mergeSort(array, mid + 1, end); // Call to sort the right sub arraylist
+            merge(array, begin, mid, end); // Merge the left and right sub arraylists
+
+            // Printing the merger of the arraylist
+            System.out.print("Merging array " + " [" + begin + " to " + end + "]: ");
+            for (int i = begin; i <= end; i++) {
+                System.out.printf("%10s", array.get(i).getRefugees());
+            }
+            System.out.println();
+        }
+    }
+
+    /**
+     * I: Data arraylist, begin, mid, end 
+     * P: Merge arraylists together for merge
+     * sort in sorted order 
+     * O: N/A
+     * @param array
+     * @param begin
+     * @param mid
+     * @param end
+     */
+    //Typical 2-way merge
+    public static void merge(ArrayList<Data> array, int begin, int mid, int end) {
+        int leftSize = mid - begin + 1; // Left sub arraylist size
+        int rightSize = end - mid; // Right sub arraylist size
+
+        // Initialize left and right sub arraylists
+        ArrayList<Data> leftArray = new ArrayList();
+        ArrayList<Data> rightArray = new ArrayList();
+
+        // Add objects to left sub arraylists
+        for (int i = 0; i < leftSize; i++) {
+            leftArray.add(array.get(begin + i));
+        }
+
+        // Add objects to right ub arraylists
+        for (int j = 0; j < rightSize; j++) {
+            rightArray.add(array.get(mid + 1 + j));
+        }
+
+        int i = 0, j = 0;
+        int k = begin; // Set to begin index
+
+        // Add elements from first half or second half based on whichever is lower, do until one of the list is exhausted and no more direct one-to-one comparison could be made
+        while (i < leftSize && j < rightSize) {
+            if (leftArray.get(i).getRefugees() <= rightArray.get(j).getRefugees()) { // Compare left arraylist element to right arraylist element
+                array.set(k, leftArray.get(i)); // Sort of the array
+                i++;
+            } else {
+                array.set(k, rightArray.get(j)); // Sort of the array
+                j++;
+            }
+            k++; // Change where the placement of the element in each subarray will be
+        }
+
+        // Add remaining elements to array from first half that are left over
+        while (i < leftSize) {
+            array.set(k, leftArray.get(i));
+            i++;
+            k++;
+        }
+
+        // Add remaining elements to array from second half that are left over
+        while (j < rightSize) {
+            array.set(k, rightArray.get(j));
+            j++;
+            k++;
+        }
+    }
+}
