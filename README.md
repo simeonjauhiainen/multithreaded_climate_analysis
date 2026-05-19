@@ -33,3 +33,18 @@ Traditional single-threaded merge sort operates with $O(n \log n)$ time complexi
 1. Clone the repository:
    ```bash
    git clone [https://github.com/your-username/multithreaded_immigration_analysis.git](https://github.com/your-username/multithreaded_immigration_analysis.git)
+   ```
+2. Navigate to the project root directory:
+   ```bash
+   cd multithreaded_immigration_analysis
+   ```
+3. Ensure the CSV file is located in the correct directory. *(Note: You may need to update the absolute file path in `CS389SimeonJauhiainenFinalProject.java` to a relative path so it runs seamlessly on any machine).*
+
+---
+
+## 🛠️ Compilation & Execution
+
+Compile the Java source files from the root of the project:
+```bash
+javac cs389simeonjauhiainenfinalproject/*.java
+```
