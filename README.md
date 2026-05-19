@@ -4,7 +4,7 @@ A high-performance, multithreaded implementation of the Merge Sort algorithm in 
 
 ---
 
-## 📌 Project Architecture
+## Project Architecture
 
 Traditional single-threaded merge sort operates with $O(n \log n)$ time complexity. This project optimizes execution time on multi-core processors by utilizing a **Parallel Divide-and-Conquer** approach:
 
