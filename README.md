@@ -14,7 +14,7 @@ Traditional single-threaded merge sort operates with $O(n \log n)$ time complexi
 
 ---
 
-## ✨ Features
+## Features
 
 * **Multithreaded Sorting Core:** Built on Java's `ForkJoinPool` architecture to maximize multi-core CPU utilization.
 * **Immigration Dataset Parsing:** Ingests and processes CSV datasets containing historical refugee arrival data (Fiscal Years 1980 to 2023), mapping them to custom `Data` objects.
@@ -23,7 +23,7 @@ Traditional single-threaded merge sort operates with $O(n \log n)$ time complexi
 
 ---
 
-## 🚀 Getting Started
+## Getting Started
 
 ### Prerequisites
 * **Java Development Kit (JDK) 8** or higher
@@ -42,9 +42,14 @@ Traditional single-threaded merge sort operates with $O(n \log n)$ time complexi
 
 ---
 
-## 🛠️ Compilation & Execution
+## Compilation & Execution
 
 Compile the Java source files from the root of the project:
 ```bash
 javac cs389simeonjauhiainenfinalproject/*.java
+```
+
+## Execute the main benchmarking application:
+```bash
+java cs389simeonjauhiainenfinalproject.CS389SimeonJauhiainenFinalProject
 ```
